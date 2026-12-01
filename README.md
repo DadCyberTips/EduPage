@@ -14,11 +14,6 @@ A free, browser-based security awareness game. Players live through one workday 
 | Industry | Healthcare & clinical · Retail & store staff · Education & schools · Banking & tellers |
 | Engineering & R&D | Software engineering · Lab & research · Quality assurance |
 
-## Publish it on GitHub Pages
-
-1. Create a repository (or use an existing one) and upload **everything in this folder**, keeping the folders as they are. Include the hidden `.nojekyll` file.
-2. In the repository, go to **Settings › Pages**, set **Source** to *Deploy from a branch*, choose `main` and `/ (root)`, and save.
-3. After a minute your game is live at `https://<your-account>.github.io/<repository>/`.
 
 ## Make it yours
 
