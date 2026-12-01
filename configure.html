@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>A Day Online · Configure</title>
+<link rel="icon" href="brand/favicon.png">
+<link rel="stylesheet" href="assets/game.css">
+<style>
+[hidden]{display:none!important}
+body{margin:0}
+.cfg{max-width:1180px; margin:0 auto; padding:20px 16px 60px; display:grid; gap:16px}
+.cfg-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+.cfg-top h1{font-size:1.4rem; margin:0}
+.cfg-top .co{font-size:.75rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.btnrow{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.cbtn{font:inherit; font-weight:600; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:8px; padding:7px 14px; cursor:pointer; text-decoration:none; display:inline-block}
+.cbtn.primary{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+.cbtn:disabled{opacity:.5; cursor:default}
+.cbtn:focus-visible, .tabs button:focus-visible, input:focus-visible, select:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.tabs{display:flex; gap:4px; border-bottom:1px solid var(--line); flex-wrap:wrap}
+.tabs button{font:inherit; font-weight:600; background:none; border:0; border-bottom:3px solid transparent; padding:10px 14px; color:var(--muted); cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--accent)}
+.panel{display:grid; gap:16px}
+.box{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px; display:grid; gap:12px; min-width:0}
+.box h2{font-size:1.1rem; margin:0} .box .sub{color:var(--muted); font-size:.9rem; margin:0}
+.tiles{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap:12px}
+.tile{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 16px}
+.tile b{display:block; font-size:1.7rem; line-height:1.1; font-variant-numeric:tabular-nums} .tile span{color:var(--muted); font-size:.85rem}
+.notice{border-radius:10px; padding:10px 14px; font-size:.92rem}
+.notice.warn{background:color-mix(in srgb, #d08a00 14%, var(--surface)); border:1px solid color-mix(in srgb, #d08a00 45%, var(--line))}
+.notice.ok{background:color-mix(in srgb, #2e7d4f 12%, var(--surface)); border:1px solid color-mix(in srgb, #2e7d4f 40%, var(--line))}
+.notice.info{background:var(--surface-2); border:1px solid var(--line)}
+table.t{width:100%; border-collapse:collapse; font-size:.9rem}
+table.t th{text-align:left; font-size:.74rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); padding:7px 10px; border-bottom:1px solid var(--line)}
+table.t td{padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top}
+.tw{overflow-x:auto}
+.pill{display:inline-block; font-size:.74rem; font-weight:700; border-radius:999px; padding:1px 8px; white-space:nowrap}
+.pill.scam{background:color-mix(in srgb, #c0392b 15%, var(--surface)); color:#b03a2e} .pill.safe{background:color-mix(in srgb, #2e7d4f 15%, var(--surface)); color:#2e7d4f}
+.pill.ok{background:color-mix(in srgb, #2e7d4f 15%, var(--surface)); color:#2e7d4f} .pill.warn{background:color-mix(in srgb, #d08a00 18%, var(--surface)); color:#8a5a00} .pill.off{background:var(--surface-2); color:var(--muted)}
+label.fld{display:grid; gap:4px; font-weight:600; font-size:.9rem}
+label.fld input{font:inherit; font-weight:400; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px 10px; max-width:420px}
+.example{font-family:var(--mono); font-size:.85rem; color:var(--muted)}
+.modcat{margin:6px 0 2px; font-size:.78rem; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); font-weight:700; display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.linkbtn{all:unset; cursor:pointer; color:var(--accent); font-size:.78rem; text-transform:none; letter-spacing:0; font-weight:600}
+.linkbtn:focus-visible{outline:2px solid var(--accent)}
+.modgrid{display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap:10px}
+.modopt{display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 10px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; cursor:pointer; background:var(--surface)}
+.modopt:has(input:checked){border-color:var(--accent); background:color-mix(in srgb, var(--accent) 7%, var(--surface))}
+.modopt input{width:18px; height:18px; margin:2px 0 0; accent-color:var(--accent)}
+.modopt .tag{font-size:.7rem; font-weight:700; color:var(--muted); margin-left:6px}
+.modopt .sub{grid-column:2; font-size:.8rem; color:var(--muted)}
+.scn{display:grid; grid-template-columns:minmax(200px, 260px) minmax(0,1fr); gap:16px; align-items:start}
+.side{display:grid; gap:2px; position:sticky; top:10px; max-height:calc(100vh - 20px); overflow:auto; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:8px}
+.side button{all:unset; display:flex; justify-content:space-between; gap:8px; padding:7px 10px; border-radius:8px; cursor:pointer; font-size:.9rem}
+.side button[aria-current="true"]{background:color-mix(in srgb, var(--accent) 14%, var(--surface)); font-weight:700}
+.side button:focus-visible{outline:2px solid var(--accent)}
+.side .grp{font-size:.7rem; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); font-weight:700; padding:10px 10px 2px}
+.side .cnt{color:var(--muted); font-variant-numeric:tabular-nums; font-size:.8rem}
+.side .off{opacity:.55}
+.srow{border:1px solid var(--line); border-radius:10px; background:var(--surface)}
+.srow.is-off{opacity:.6}
+.shead{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:10px; align-items:center; padding:10px 12px}
+.shead input{width:18px; height:18px; accent-color:var(--accent)}
+.shead .meta{color:var(--muted); font-size:.82rem}
+.sbody{border-top:1px solid var(--line); padding:14px; display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:16px}
+.sbody .ctx{font-size:.92rem; margin:0 0 8px}
+.flags{display:grid; gap:8px; margin:0; padding:0; list-style:none}
+.flags li{font-size:.88rem; padding:8px 10px; border-radius:8px; background:var(--surface-2)}
+.flags li b{display:block}
+.pv .hot{cursor:default}
+.pv.scam .hot[data-f^="f"]{outline:2px dashed #c0392b; outline-offset:1px; border-radius:3px}
+.pv.safe .hot[data-f^="f"]{outline:2px dashed #2e7d4f; outline-offset:1px; border-radius:3px}
+.dl{font-size:.85rem; color:var(--muted)}
+@media (max-width:760px){ .scn{grid-template-columns:1fr} .side{position:static; max-height:none} .sbody{grid-template-columns:1fr} }
+.pill.mine{background:color-mix(in srgb, var(--accent) 16%, var(--surface)); color:var(--accent)}
+.imgrow{display:flex; gap:14px; align-items:center; flex-wrap:wrap}
+.imgprev{border:1px dashed var(--line); border-radius:10px; padding:8px; min-width:120px; min-height:56px; display:grid; place-items:center; background:var(--surface-2)}
+.imgprev img{max-height:60px; max-width:260px; display:block}
+.imgprev.banner img{max-height:120px; max-width:min(100%, 520px)}
+.filebtn{position:relative; overflow:hidden}
+.filebtn input{position:absolute; inset:0; opacity:0; cursor:pointer}
+.ed{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start}
+.ed .col{display:grid; gap:12px; min-width:0}
+.ed label.fld textarea, .ed label.fld select, .ed label.fld input{font:inherit; font-weight:400; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px 10px; max-width:none; width:100%; box-sizing:border-box}
+.ed textarea{min-height:70px; resize:vertical}
+.ed textarea.tall{min-height:120px}
+.seg{display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden}
+.seg label{padding:6px 12px; cursor:pointer; font-weight:600; font-size:.9rem}
+.seg input{position:absolute; opacity:0; width:1px; height:1px}
+.seg label:has(input:checked){background:var(--accent); color:var(--accent-ink)}
+.seg label:has(input:focus-visible){outline:3px solid var(--accent); outline-offset:-3px}
+.toolbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; position:sticky; top:0; z-index:3; background:var(--surface); padding:8px 0; border-bottom:1px solid var(--line)}
+.hintbox{font-size:.85rem; color:var(--muted); background:var(--surface-2); border-radius:8px; padding:8px 10px}
+.hintbox code{font-size:.82rem}
+.flagrow{display:grid; gap:6px; border:1px solid var(--line); border-radius:10px; padding:10px; background:var(--surface-2)}
+.flagrow .q{font-weight:700}
+.flagrow .two{display:grid; grid-template-columns:minmax(0,240px) minmax(0,1fr); gap:8px}
+.flagrow input, .flagrow select{font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:6px 8px; width:100%; box-sizing:border-box}
+.problems{margin:0; padding-left:18px; color:#8a5a00; font-size:.9rem}
+.stickyprev{position:sticky; top:10px}
+.cbtn.danger{color:#b03a2e; border-color:color-mix(in srgb, #b03a2e 40%, var(--line))}
+@media (max-width:900px){ .ed{grid-template-columns:1fr} .stickyprev{position:static} }
+</style>
+
+</head>
+<body>
+<div class="cfg" id="cfg">
+  <header class="cfg-top">
+    <div><div class="co" id="coLabel"></div><h1>A Day Online · Configure</h1></div>
+    <div class="btnrow">
+      <a class="cbtn" href="admin.html" target="_blank" rel="noopener">Admin (who finished) ↗</a>
+      <a class="cbtn" href="index.html?preview" target="_blank" rel="noopener" id="previewBtn">Preview the game ↗</a>
+      <button class="cbtn" id="resetBtn" type="button">Start over from published settings</button>
+      <button class="cbtn primary" id="dlBtn" type="button">Download config.js</button>
+    </div>
+  </header>
+  <div class="notice info" id="draftNote"></div>
+  <nav class="tabs" role="tablist" aria-label="Configure sections">
+    <button role="tab" data-tab="summary" aria-selected="true">Summary</button>
+    <button role="tab" data-tab="company" aria-selected="false">Company</button>
+    <button role="tab" data-tab="depts" aria-selected="false">Departments</button>
+    <button role="tab" data-tab="scenes" aria-selected="false">Scenarios</button>
+  </nav>
+  <section class="panel" id="tab-summary" role="tabpanel"></section>
+  <section class="panel" id="tab-company" role="tabpanel" hidden></section>
+  <section class="panel" id="tab-depts" role="tabpanel" hidden></section>
+  <section class="panel" id="tab-scenes" role="tabpanel" hidden></section>
+</div>
+
+<script>window.ADO_USE_DRAFT = true; /* this page always edits the draft kept in this browser */</script>
+<script src="config.js"></script>
+<script>const PUBLISHED = JSON.parse(JSON.stringify(window.SITE_CONFIG || {}));</script>
+<script src="assets/screens.js"></script>
+<script src="modules/setup.js"></script>
+<script src="modules/core.js"></script>
+<script src="modules/assistants.js"></script>
+<script src="modules/banking.js"></script>
+<script src="modules/education.js"></script>
+<script src="modules/facilities.js"></script>
+<script src="modules/field.js"></script>
+<script src="modules/finance.js"></script>
+<script src="modules/healthcare.js"></script>
+<script src="modules/hr.js"></script>
+<script src="modules/it.js"></script>
+<script src="modules/lab.js"></script>
+<script src="modules/legal.js"></script>
+<script src="modules/logistics.js"></script>
+<script src="modules/manufacturing.js"></script>
+<script src="modules/marketing.js"></script>
+<script src="modules/purchasing.js"></script>
+<script src="modules/quality.js"></script>
+<script src="modules/rd.js"></script>
+<script src="modules/reception.js"></script>
+<script src="modules/retail.js"></script>
+<script src="modules/sales.js"></script>
+<script src="modules/slt.js"></script>
+<script src="modules/software.js"></script>
+<script src="modules/support.js"></script>
+<script src="modules/custom.js"></script>
+<script>
+/* ---------- Configure: edit a draft of config.js, preview it, download it ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MIN = { dept: 6, deptEach: 2, general: 4, generalEach: 1 };
+const KEY = 'adoConfigDraft';
+const IMG_RE = /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
+const ALL = siteCatalog();
+const newSalt = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
+const cleanCustom = list => (Array.isArray(list) ? list : []).filter(c => c && typeof c === 'object' && CUSTOM_TYPES[c.type]).slice(0, 300).map(c => {
+  const o = { id: String(c.id || ('c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))).slice(0, 40), target: String(c.target || 'general'), v: c.v === 'safe' ? 'safe' : 'scam', who: c.who === 'm' ? 'm' : 'f', type: c.type };
+  ['name', 'place', 'ctx', 'do', 'fromName', 'fromAddress', 'subject', 'body', 'sender', 'lines', 'url', 'title'].forEach(k => { if (c[k] != null && String(c[k]) !== '') o[k] = String(c[k]).slice(0, 4000); });
+  if (c.type === 'email') o.external = !!c.external;
+  o.flags = (Array.isArray(c.flags) ? c.flags : []).slice(0, 9).map(f => ({ cat: CATS[f && f.cat] ? f.cat : 'sender', label: String((f && f.label) || '').slice(0, 120), why: String((f && f.why) || '').slice(0, 400) }));
+  return o;
+});
+const clean = c => ({
+  company: String(c.company || 'Your Company').slice(0, 80),
+  emailDomain: String(c.emailDomain || 'example.com').toLowerCase().replace(/^@/, '').replace(/[^a-z0-9.-]/g, '').slice(0, 80) || 'example.com',
+  logo: IMG_RE.test(c.logo || '') ? c.logo : '',
+  banner: IMG_RE.test(c.banner || '') ? c.banner : '',
+  modules: (Array.isArray(c.modules) ? c.modules : MODULE_DEFAULTS).filter(id => DEPTS[id]),
+  hiddenScenarios: Object.fromEntries(Object.entries(c.hiddenScenarios || {}).filter(([k, v]) => (k === 'general' || DEPTS[k]) && Array.isArray(v) && v.length).map(([k, v]) => [k, [...new Set(v.map(String))]])),
+  customScenarios: cleanCustom(c.customScenarios),
+  completionCodes: !!c.completionCodes,
+  submitUrl: /^https:\/\/[^\s"'<>]+$/.test(c.submitUrl || '') ? c.submitUrl : '',
+  codeSalt: /^[0-9a-f]{16,64}$/.test(c.codeSalt || '') ? c.codeSalt : '',
+});
+let draft = clean(window.SITE_CONFIG || {});
+const published = clean(PUBLISHED);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function store(){ try{ localStorage.setItem(KEY, JSON.stringify(draft)); return true; }catch(e){ return false; } }
+function save(){ store(); render(); }
+function customsChanged(){ applyCustomScenarios(draft.customScenarios); save(); }
+applyCustomScenarios(draft.customScenarios);
+
+/* Scenario helpers */
+const scenesOf = key => key === 'general' ? GENERAL : DEPTS[key].scenes;
+const isOn = (key, name) => !(draft.hiddenScenarios[key] || []).includes(name);
+function setOn(key, name, on){ const list = new Set(draft.hiddenScenarios[key] || []); on ? list.delete(name) : list.add(name); if(list.size) draft.hiddenScenarios[key] = [...list]; else delete draft.hiddenScenarios[key]; }
+function countOn(key){ const s = scenesOf(key).filter(x => isOn(key, x.name)); return { on: s.length, total: scenesOf(key).length, scam: s.filter(x => x.v === 'scam').length, real: s.filter(x => x.v === 'safe').length, mine: scenesOf(key).filter(x => x.custom).length }; }
+function problems(key){
+  const c = countOn(key), out = [], min = key === 'general' ? MIN.general : MIN.dept, each = key === 'general' ? MIN.generalEach : MIN.deptEach;
+  if(c.on < min) out.push(`needs at least ${min} scenarios on (has ${c.on})`);
+  if(c.scam < each) out.push(`needs at least ${each} scam${each > 1 ? 's' : ''} on`);
+  if(c.real < each) out.push(`needs at least ${each} real message${each > 1 ? 's' : ''} on`);
+  return out;
+}
+const label = key => key === 'general' ? 'Everyone (shared)' : DEPTS[key].label;
+
+/* ---------- Tabs ---------- */
+let tab = 'summary', sceneKey = 'general', openScene = null, editing = null;
+/* Company name and domain are built into the scenarios when the page opens; reload after changing them so previews match. */
+const LOADED = { company: SITE.company, domain: DOM };
+try{ const tp = new URLSearchParams(location.search).get('tab'); if(['summary', 'company', 'depts', 'scenes'].includes(tp)) tab = tp; }catch(e){}
+function needsReload(){ return draft.company !== LOADED.company || draft.emailDomain !== LOADED.domain; }
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if(!b) return; if(editing && !confirmLeave()) return;
+  if(tab === 'company' && b.dataset.tab !== 'company' && needsReload() && store()){ location.href = 'configure.html?tab=' + b.dataset.tab; return; }
+  tab = b.dataset.tab; editing = null; render(); });
+
+function render(){
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  ['summary', 'company', 'depts', 'scenes'].forEach(t => $('tab-' + t).hidden = t !== tab);
+  $('coLabel').textContent = draft.company;
+  const changed = !same(draft, published);
+  $('draftNote').className = 'notice ' + (changed ? 'warn' : 'info');
+  $('draftNote').innerHTML = changed
+    ? '<b>You have changes that aren\'t published yet.</b> They\'re kept in this browser only. Use <b>Preview the game</b> to try them, then <b>Download config.js</b> and upload it to your repository to publish.'
+    : 'These are the settings your site is using now (from <code>config.js</code>). Make changes in the tabs below.';
+  ({ summary: renderSummary, company: renderCompany, depts: renderDepts, scenes: editing ? renderEditor : renderScenes })[tab]();
+}
+
+/* ---------- Summary ---------- */
+function renderSummary(){
+  const vis = draft.modules, g = countOn('general');
+  const deptScenes = vis.reduce((a, id) => a + countOn(id).on, 0), deptTotal = vis.reduce((a, id) => a + countOn(id).total, 0);
+  const issues = [...(problems('general').length ? [`Everyone (shared): ${problems('general').join(', ')}`] : []), ...vis.flatMap(id => problems(id).map(p => `${DEPTS[id].label}: ${p}`))];
+  const hiddenTotal = Object.values(draft.hiddenScenarios).reduce((a, v) => a + v.length, 0);
+  $('tab-summary').innerHTML = `
+    <div class="tiles">
+      <div class="tile"><b>${vis.length} / ${ALL.length}</b><span>departments people can choose</span></div>
+      <div class="tile"><b>${deptScenes} / ${deptTotal}</b><span>department scenarios on</span></div>
+      <div class="tile"><b>${g.on} / ${g.total}</b><span>shared scenarios on</span></div>
+      <div class="tile"><b>${draft.customScenarios.length}</b><span>scenarios you wrote</span></div>
+      <div class="tile"><b>${hiddenTotal}</b><span>scenarios switched off</span></div>
+    </div>
+    ${issues.length ? `<div class="notice warn"><b>Fix before publishing:</b><ul>${issues.map(i => `<li>${esc(i)}</li>`).join('')}</ul>Each day draws 6 department moments and 4 shared moments, mixing scams and real messages.</div>` : '<div class="notice ok">✓ Everything is ready to publish.</div>'}
+    <div class="box"><h2>Company</h2>
+      <div class="imgrow">${draft.logo ? `<div class="imgprev"><img src="${draft.logo}" alt="Logo"></div>` : ''}<p class="sub"><b>${esc(draft.company)}</b> · email domain <b>${esc(draft.emailDomain)}</b> · logo: ${draft.logo ? 'uploaded' : 'none (or brand/logo.png)'} · banner graphic: ${draft.banner ? 'uploaded' : 'none'} · completion codes: ${draft.completionCodes ? 'on' : 'off'} · <button class="linkbtn" data-go="company">change</button></p></div></div>
+    <div class="box"><h2>Departments people can choose (${vis.length})</h2>
+      <p class="sub">Click a department to review its scenarios. <button class="linkbtn" data-go="depts">Choose departments</button></p>
+      <div class="tw"><table class="t"><thead><tr><th>Department</th><th>Group</th><th>Scenarios on</th><th>Scams / real</th><th>Yours</th><th>Status</th></tr></thead><tbody>
+      ${['general', ...vis].map(id => { const c = countOn(id), p = problems(id); return `<tr><td><button class="linkbtn" data-scenes="${esc(id)}">${esc(label(id))}</button></td>
+        <td>${id === 'general' ? 'Every day' : esc(MODULE_CATS[DEPTS[id].category])}</td><td>${c.on} of ${c.total}</td><td>${c.scam} / ${c.real}</td><td>${c.mine || '–'}</td>
+        <td>${p.length ? `<span class="pill warn">${esc(p[0])}</span>` : '<span class="pill ok">Ready</span>'}</td></tr>`; }).join('')}
+      </tbody></table></div>
+      ${vis.length ? '' : '<div class="notice warn">No departments are on, so the start page would be empty.</div>'}
+    </div>
+    <div class="box"><h2>Hidden departments (${ALL.length - vis.length})</h2>
+      <p class="sub">${ALL.filter(id => !vis.includes(id)).map(id => esc(DEPTS[id].label)).join(' · ') || 'None: every department is on.'}</p></div>`;
+}
+
+/* ---------- Company: name, domain, logo, banner, completion codes ---------- */
+function renderCompany(){
+  $('tab-company').innerHTML = `<div class="box"><h2>Company</h2>
+      <label class="fld">Company name <input id="fCo" maxlength="80" autocomplete="off"></label>
+      <label class="fld">Company email domain <input id="fDom" maxlength="80" autocomplete="off" placeholder="example.com"></label>
+      <p class="sub">Real coworkers in the scenarios write from this domain, and the scams use look-alikes made from it.</p>
+      <p class="example" id="domEx"></p></div>
+    <div class="box"><h2>Logo</h2>
+      <p class="sub">Shown at the top left of every page, about 40 px tall. PNG, JPG, WebP, GIF or SVG. A wide logo on a transparent background works best.</p>
+      <div class="imgrow"><div class="imgprev">${draft.logo ? `<img src="${draft.logo}" alt="Logo preview">` : '<span class="sub">No logo</span>'}</div>
+        <span class="cbtn filebtn">Upload logo…<input type="file" id="fLogo" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" aria-label="Upload logo"></span>
+        ${draft.logo ? '<button class="cbtn danger" type="button" data-clearimg="logo">Remove</button>' : ''}</div></div>
+    <div class="box"><h2>Banner graphic (optional)</h2>
+      <p class="sub">A wide picture shown across the top of the start page, such as a photo of your site or a campaign graphic. Shown up to 260 px tall; best around 1600 × 400.</p>
+      <div class="imgrow"><div class="imgprev banner">${draft.banner ? `<img src="${draft.banner}" alt="Banner preview">` : '<span class="sub">No banner</span>'}</div>
+        <span class="cbtn filebtn">Upload banner…<input type="file" id="fBanner" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Upload banner graphic"></span>
+        ${draft.banner ? '<button class="cbtn danger" type="button" data-clearimg="banner">Remove</button>' : ''}</div>
+      <p class="sub" id="imgMsg" role="status"></p></div>
+    <div class="box"><h2>Completion codes</h2>
+      <p class="sub">This site has no server, so it can't record who finished. With codes on, the end-of-day screen asks for the player's work email and gives them a completion code to submit, for example on a Microsoft Forms or Google Forms form. Then open <b>admin.html</b>, upload your user list and the form responses, and see who has finished.</p>
+      <label class="fld" style="display:flex; gap:8px; align-items:center; font-weight:600"><input type="checkbox" id="fCodes" style="width:18px;height:18px"> Show a completion code at the end of the day</label>
+      <label class="fld">Completion form link (optional, https) <input id="fSubmit" placeholder="https://forms.office.com/…" autocomplete="off"></label>
+      <p class="sub">Codes are tied to the email entered and to a secret value made for your site (saved in config.js). That stops casual copying, but anyone who reads the page source could make a code, so treat it as a training record, not an exam.</p></div>`;
+  $('fCo').value = draft.company; $('fDom').value = draft.emailDomain;
+  $('fCodes').checked = draft.completionCodes; $('fSubmit').value = draft.submitUrl;
+  $('fCo').addEventListener('input', e => { draft.company = e.target.value.slice(0, 80) || 'Your Company'; store(); $('coLabel').textContent = draft.company; updateNote(); });
+  $('fDom').addEventListener('input', e => { draft.emailDomain = e.target.value.toLowerCase().replace(/^@/, '').replace(/[^a-z0-9.-]/g, '') || 'example.com'; store(); updateExample(); updateNote(); });
+  $('fCodes').addEventListener('change', e => { draft.completionCodes = e.target.checked; if(draft.completionCodes && !draft.codeSalt) draft.codeSalt = newSalt(); store(); updateNote(); });
+  $('fSubmit').addEventListener('input', e => { const v = e.target.value.trim(); draft.submitUrl = /^https:\/\/[^\s"'<>]+$/.test(v) ? v : ''; e.target.setCustomValidity(v && !draft.submitUrl ? 'Use a full https:// link' : ''); store(); updateNote(); });
+  $('fLogo').addEventListener('change', e => loadImage(e.target.files[0], 'logo'));
+  $('fBanner').addEventListener('change', e => loadImage(e.target.files[0], 'banner'));
+  updateExample();
+}
+function updateNote(){ const changed = !same(draft, published); $('draftNote').className = 'notice ' + (changed ? 'warn' : 'info'); }
+function updateExample(){
+  const slug = draft.emailDomain.split('.')[0].replace(/[^a-z0-9-]/g, '') || 'company';
+  if($('domEx')) $('domEx').innerHTML = `Real: jane.doe@${esc(draft.emailDomain)}<br>Scam look-alikes: servicedesk@${esc(slug)}-it-support.com · mark.ellison@${esc(slug)}.co · docs-${esc(slug)}-portal.com`;
+}
+/* Images are stored inside config.js, so raster images are resized to keep the file small. */
+function loadImage(file, kind){
+  if(!file) return;
+  const msg = t => { if($('imgMsg')) $('imgMsg').textContent = t; };
+  if(!/^image\/(png|jpeg|webp|gif|svg\+xml)$/.test(file.type)){ msg('Please choose a PNG, JPG, WebP, GIF or SVG image.'); return; }
+  if(file.type === 'image/svg+xml'){
+    if(kind !== 'logo'){ msg('Use PNG, JPG or WebP for the banner.'); return; }
+    if(file.size > 150000){ msg('That SVG is over 150 KB; please use a smaller file.'); return; }
+    const r = new FileReader(); r.onload = () => { draft.logo = r.result; save(); }; r.readAsDataURL(file); return;
+  }
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    const maxW = kind === 'logo' ? 640 : 1800, maxH = kind === 'logo' ? 200 : 900;
+    const k = Math.min(1, maxW / img.naturalWidth, maxH / img.naturalHeight);
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+    let data = kind === 'logo' ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', 0.85);
+    if(kind === 'logo' && data.length > 400000) data = cv.toDataURL('image/webp', 0.9);
+    if(data.length > 1500000){ msg('That image is still too large after resizing; please use a smaller one.'); return; }
+    draft[kind] = data; if(!store()) msg('Saved for this session, but your browser storage is full: download config.js soon.'); render();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); msg("That file couldn't be read as an image."); };
+  img.src = url;
+}
+
+/* ---------- Departments ---------- */
+const orderMods = list => ALL.filter(id => list.includes(id));
+function renderDepts(){
+  const cats = Object.keys(MODULE_CATS);
+  $('tab-depts').innerHTML = `<div class="box">
+    <div class="btnrow" style="justify-content:space-between"><div><h2>Departments people can choose</h2><p class="sub">${draft.modules.length} of ${ALL.length} on. Players see these on the start page, grouped like this.</p></div>
+    <div class="btnrow"><button class="cbtn" data-allmods="1" type="button">Select all</button><button class="cbtn" data-allmods="0" type="button">Clear all</button><button class="cbtn" data-allmods="core" type="button">Starter set (7)</button></div></div>
+    ${cats.map(c => { const ids = ALL.filter(id => DEPTS[id].category === c); if(!ids.length) return '';
+      return `<div class="modcat">${esc(MODULE_CATS[c])} (${ids.filter(id => draft.modules.includes(id)).length} of ${ids.length} on)
+        <button class="linkbtn" data-cat="${c}" data-set="1" type="button">all</button><button class="linkbtn" data-cat="${c}" data-set="0" type="button">none</button></div>
+        <div class="modgrid">${ids.map(id => { const d = DEPTS[id], k = countOn(id); return `<label class="modopt"><input type="checkbox" data-mod="${id}" ${draft.modules.includes(id) ? 'checked' : ''}>
+          <span><b>${esc(d.label)}</b><span class="tag">${esc(d.tag)}</span></span>
+          <span class="sub">${k.on} of ${k.total} scenarios on${k.mine ? ` (${k.mine} yours)` : ''} · ${esc(d.people.f.first)} (${esc(d.people.f.role)}) and ${esc(d.people.m.first)} (${esc(d.people.m.role)})</span>
+          <span class="sub"><button class="linkbtn" data-scenes="${id}" type="button">Review scenarios →</button></span></label>`; }).join('')}</div>`; }).join('')}
+  </div>`;
+}
+
+/* ---------- Scenarios: review, switch on/off, preview ---------- */
+function renderScenes(){
+  const side = [`<div class="grp">Shared</div>`, sideBtn('general'),
+    ...Object.keys(MODULE_CATS).flatMap(c => { const ids = ALL.filter(id => DEPTS[id].category === c); return ids.length ? [`<div class="grp">${esc(MODULE_CATS[c])}</div>`, ...ids.map(sideBtn)] : []; })].join('');
+  const list = scenesOf(sceneKey), c = countOn(sceneKey), p = problems(sceneKey);
+  const deptOff = sceneKey !== 'general' && !draft.modules.includes(sceneKey);
+  const d = sceneKey === 'general' ? null : DEPTS[sceneKey];
+  $('tab-scenes').innerHTML = `<div class="scn"><nav class="side" aria-label="Departments">${side}</nav>
+    <div class="panel">
+      <div class="box"><div class="btnrow" style="justify-content:space-between"><div><h2>${esc(label(sceneKey))}</h2>
+        <p class="sub">${sceneKey === 'general' ? 'Shared moments: every day includes 4 of these, whatever the department.' : `${esc(d.headline)} Played as ${esc(d.people.f.first)} (${esc(d.people.f.role)}) and ${esc(d.people.m.first)} (${esc(d.people.m.role)}). Each day draws 6 of these.`}</p></div>
+        <div class="btnrow"><button class="cbtn primary" data-new="1" type="button">+ Add scenario</button><button class="cbtn" data-sall="1" type="button">All on</button><button class="cbtn" data-sall="0" type="button">All off</button></div></div>
+        <p class="sub"><b>${c.on} of ${c.total}</b> on · ${c.scam} scams and ${c.real} real messages on${c.mine ? ` · ${c.mine} written by you` : ''}.</p>
+        ${deptOff ? `<div class="notice info">This department is hidden from players. <button class="linkbtn" data-modon="${sceneKey}">Show it to players</button></div>` : ''}
+        ${p.length ? `<div class="notice warn">${esc(p.join('; '))}.</div>` : ''}
+      </div>
+      ${list.map(s => sceneRow(s)).join('')}
+    </div></div>`;
+  function sideBtn(id){ const k = countOn(id), off = id !== 'general' && !draft.modules.includes(id);
+    return `<button type="button" data-scenes="${id}" aria-current="${id === sceneKey}" class="${off ? 'off' : ''}" title="${off ? 'Hidden from players' : ''}"><span>${esc(label(id))}</span><span class="cnt">${k.on}/${k.total}${problems(id).length ? ' ⚠' : ''}</span></button>`; }
+}
+function personFor(s, key){
+  key = key || sceneKey;
+  if(key !== 'general') return DEPTS[key].people[s.who];
+  return DEPTS[draft.modules[0] || 'finance'].people[s.who];   // shared scenes are played as someone from the player's department
+}
+function scenePreview(s, key){
+  const p = personFor(s, key); let screen = '', ctx = '';
+  try{ screen = s.screen('9:00 AM', p); }catch(e){ screen = `<p class="notice warn">This screen couldn't be drawn: ${esc(e.message)}</p>`; }
+  try{ ctx = typeof s.ctx === 'function' ? s.ctx(p) : (s.ctx || ''); }catch(e){}
+  const flags = s.f.map(f => `<li><b>${f[1] === 'ok' ? '✓ ' : '⚑ '}${f[2]}</b>${f[3]}${f[1] !== 'ok' && CATS[f[1]] ? `<br><span class="dl">${esc(CATS[f[1]][0])}</span>` : ''}</li>`).join('');
+  return { ctx, screen, flags };
+}
+function sceneRow(s){
+  const on = isOn(sceneKey, s.name), id = `${sceneKey}::${s.name}`, open = openScene === id, p = personFor(s);
+  let body = '';
+  if(open){
+    const v = scenePreview(s);
+    body = `<div class="sbody"><div><p class="ctx">${v.ctx}</p><div class="pv ${s.v}">${v.screen}</div></div>
+      <div><p class="sub" style="margin:0 0 8px"><b>${s.v === 'scam' ? 'Red flags to find' : 'Why it\'s real'}</b> (dashed outlines on the screen)</p><ul class="flags">${v.flags}</ul>
+      <p class="sub" style="margin-top:12px"><b>What to do:</b> ${s.do}</p></div></div>`;
+  }
+  const mine = s.custom ? `<span class="pill mine">Yours</span> ` : '';
+  const actions = s.custom
+    ? `<button class="cbtn" type="button" data-edit="${esc(s.cid)}">Edit</button><button class="cbtn" type="button" data-dup="${esc(s.cid)}">Copy</button>`
+    : `<button class="cbtn" type="button" data-likethis="${esc(s.name)}" title="Start a new scenario of yours based on this one">Use as a model</button>`;
+  return `<div class="srow ${on ? '' : 'is-off'}"><div class="shead">
+      <input type="checkbox" data-scene="${esc(s.name)}" ${on ? 'checked' : ''} aria-label="Include ${esc(s.name)}">
+      <div>${mine}<span class="pill ${s.v}">${s.v === 'scam' ? 'Scam' : 'Real'}</span> <b>${esc(s.name)}</b><div class="meta">${esc(p.first)} · ${esc(p.role)} · ${esc(s.place)}</div></div>
+      <div class="btnrow">${actions}<button class="cbtn" type="button" data-open="${esc(id)}" aria-expanded="${open}">${open ? 'Hide' : 'Preview'}</button></div></div>${body}</div>`;
+}
+
+/* ---------- Scenario editor ---------- */
+const STARTERS = {
+  email: { fromName: 'IT Service Desk', fromAddress: '[[servicedesk@{slug}-it-support.com]]', subject: 'Your password expires [[today]]', body: 'Hi {first},\n\nYour password expires in [[2 hours]]. Keep your current password here:\n[[Keep my password]]', external: true },
+  text:  { sender: '[[+1 (555) 010-0199]]', lines: 'Hi {first}, it\'s your manager. Can you do me a quick favor?\n[[I need 5 gift cards for a client, send me photos of the codes.]]\n[[Keep this between us.]]' },
+  call:  { sender: '[[Unknown caller]]', lines: 'Caller: Hi, this is IT. We see a problem on your account.\nCaller: [[Read me the code we just texted you]] so I can fix it.\nYou: Which ticket is this?\nCaller: [[No time for that, it\'s urgent.]]' },
+  chat:  { sender: 'Alex Morgan', lines: 'Hey {first}, can you check the [[link I sent from my personal email]]?\n[[Need it in 10 minutes]]' },
+  web:   { url: '[[https://{slug}-login.com/signin]]', title: '{company} sign-in', body: '[[Enter your password and the code from your phone]] to continue.' },
+};
+const FIELD_LABELS = { fromName: 'From (name)', fromAddress: 'From (email address)', subject: 'Subject', body: 'Message', sender: 'From', lines: 'Messages, one per line', url: 'Web address', title: 'Page heading' };
+const FIELD_HELP = { lines: { call: 'Start a line with "You:" for what the player says; other lines are the caller.', chat: 'Start a line with "You:" for the player\'s replies.', text: 'Each line is one text bubble.' } };
+let edBase = null, lastField = null, flagMeta = {};
+function blankEntry(target){ return { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), target, v: 'scam', who: 'f', type: 'email', name: '', place: '', ctx: '', do: '', flags: [], ...STARTERS.email }; }
+function startEdit(entry, isNew){
+  editing = JSON.parse(JSON.stringify(entry)); editing._new = !!isNew; edBase = JSON.stringify(editing);
+  flagMeta = {}; customMarks(editing).forEach((m, i) => { const f = (editing.flags || [])[i]; if(f) flagMeta[m.text] = { ...f }; });
+  tab = 'scenes'; openScene = null; render(); window.scrollTo(0, 0);
+}
+function confirmLeave(){ if(!editing || JSON.stringify(editing) === edBase) return true; return confirm('Discard the changes to this scenario?'); }
+function syncFlags(){ editing.flags = customMarks(editing).map(m => ({ cat: 'sender', label: '', why: '', ...(flagMeta[m.text] || {}) })); }
+function takenNames(){
+  const target = editing.target, names = new Set(GENERAL.map(s => s.name));
+  if(target !== 'general' && DEPTS[target]) DEPTS[target].scenes.forEach(s => names.add(s.name));
+  else ALL.forEach(id => DEPTS[id].scenes.forEach(s => names.add(s.name)));
+  const old = draft.customScenarios.find(c => c.id === editing.id); if(old) names.delete(old.name);
+  return names;
+}
+function renderEditor(){
+  const e = editing, type = CUSTOM_TYPES[e.type], ppl = e.target === 'general' ? null : DEPTS[e.target].people;
+  const deptOpts = `<option value="general">Everyone (shared)</option>` + Object.keys(MODULE_CATS).map(c => { const ids = ALL.filter(id => DEPTS[id].category === c); return ids.length ? `<optgroup label="${esc(MODULE_CATS[c])}">${ids.map(id => `<option value="${id}">${esc(DEPTS[id].label)}</option>`).join('')}</optgroup>` : ''; }).join('');
+  const who = ppl ? [['f', `${ppl.f.first} (${ppl.f.role})`], ['m', `${ppl.m.first} (${ppl.m.role})`]] : [['f', 'First person of the player\'s department'], ['m', 'Second person of the player\'s department']];
+  $('tab-scenes').innerHTML = `<div class="box">
+    <div class="toolbar"><b style="margin-right:auto">${e._new ? 'New scenario' : 'Edit your scenario'}</b>
+      <button class="cbtn" type="button" id="edCancel">Cancel</button>${e._new ? '' : '<button class="cbtn danger" type="button" id="edDelete">Delete</button>'}<button class="cbtn primary" type="button" id="edSave">Save scenario</button></div>
+    <div class="ed">
+      <div class="col">
+        <label class="fld">Department <select id="edTarget">${deptOpts}</select></label>
+        <div class="btnrow"><div class="seg" role="radiogroup" aria-label="Scam or real"><label><input type="radio" name="edV" value="scam"> Scam</label><label><input type="radio" name="edV" value="safe"> Real message</label></div>
+          <label class="fld" style="flex:1">Who receives it <select id="edWho">${who.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></label></div>
+        <label class="fld">Scenario name (shown in reports) <input id="edName" maxlength="80" placeholder="e.g. Fake badge renewal email"></label>
+        <label class="fld">Where it happens <input id="edPlace" maxlength="80" placeholder="e.g. Work laptop · Outlook"></label>
+        <label class="fld">Set the scene (one sentence the player reads first) <input id="edCtx" maxlength="300" placeholder="e.g. {first} gets an email about her ID badge."></label>
+        <label class="fld">Screen type <select id="edType">${Object.entries(CUSTOM_TYPES).map(([k, t]) => `<option value="${k}">${t.label}</option>`).join('')}</select></label>
+        <div class="hintbox"><b>How to write it:</b> type normally. Select the suspicious words and click <b>Mark selected text</b> (or type <code>[[double brackets]]</code> around them).
+          In a real message, mark the good signs instead. Placeholders: <code>{company}</code> <code>{domain}</code> <code>{slug}</code> <code>{first}</code> <code>{name}</code> <code>{email}</code> <code>{role}</code>.
+          <div class="btnrow" style="margin-top:8px"><button class="cbtn" type="button" id="edMark">⚑ Mark selected text</button><button class="cbtn" type="button" id="edUnmark">Remove mark</button><span id="edMarkMsg"></span></div></div>
+        ${type.fields.map(f => `<label class="fld">${FIELD_LABELS[f]}${f === 'fromAddress' ? ' (use {slug} or {domain} for look-alikes)' : ''}
+          ${['body', 'lines'].includes(f) ? `<textarea class="tall" data-field="${f}"></textarea>` : `<input data-field="${f}" maxlength="300">`}
+          ${FIELD_HELP[f] && FIELD_HELP[f][e.type] ? `<span class="sub">${FIELD_HELP[f][e.type]}</span>` : ''}</label>`).join('')}
+        ${e.type === 'email' ? '<label class="fld" style="display:flex; gap:8px; align-items:center"><input type="checkbox" id="edExt" style="width:18px;height:18px"> Show the "[EXTERNAL]" warning banner</label>' : ''}
+        <div id="edFlags" class="col"></div>
+        <label class="fld">What to do (shown after the player answers) <textarea id="edDo" maxlength="600" placeholder="e.g. Report it with the phishing button. Renew badges only at the security desk."></textarea></label>
+      </div>
+      <div class="col stickyprev"><div class="sub"><b>Live preview</b> (as players see it; marks have dashed outlines)</div><div id="edPreview"></div><ul class="problems" id="edProblems"></ul></div>
+    </div></div>`;
+  $('edTarget').value = e.target; $('edWho').value = e.who; document.querySelector(`input[name="edV"][value="${e.v}"]`).checked = true;
+  $('edName').value = e.name || ''; $('edPlace').value = e.place || ''; $('edCtx').value = e.ctx || ''; $('edType').value = e.type; $('edDo').value = e.do || '';
+  if($('edExt')) $('edExt').checked = !!e.external;
+  document.querySelectorAll('[data-field]').forEach(el => { el.value = e[el.dataset.field] || ''; el.addEventListener('focus', () => { lastField = el; }); el.addEventListener('input', () => { e[el.dataset.field] = el.value; edRefresh(); }); });
+  lastField = document.querySelector('[data-field="body"], [data-field="lines"]');
+  $('edTarget').addEventListener('change', ev => { e.target = ev.target.value; renderEditor(); });
+  $('edWho').addEventListener('change', ev => { e.who = ev.target.value; edRefresh(); });
+  document.querySelectorAll('input[name="edV"]').forEach(r => r.addEventListener('change', ev => { e.v = ev.target.value; edRefresh(); }));
+  $('edType').addEventListener('change', ev => {
+    const t = ev.target.value; if(t === e.type) return;
+    const hasText = CUSTOM_TYPES[e.type].fields.some(f => String(e[f] || '').trim() && e[f] !== STARTERS[e.type][f]);
+    if(hasText && !confirm('Switch the screen type? The text you typed in the screen fields will be replaced with an example to edit.')) { ev.target.value = e.type; return; }
+    Object.keys(FIELD_LABELS).forEach(f => delete e[f]); delete e.external; Object.assign(e, STARTERS[t]); e.type = t; renderEditor();
+  });
+  ['edName', 'edPlace', 'edCtx', 'edDo'].forEach(id => $(id).addEventListener('input', ev => { e[{ edName: 'name', edPlace: 'place', edCtx: 'ctx', edDo: 'do' }[id]] = ev.target.value; edRefresh(); }));
+  if($('edExt')) $('edExt').addEventListener('change', ev => { e.external = ev.target.checked; edRefresh(); });
+  $('edMark').addEventListener('click', () => markSelection(true));
+  $('edUnmark').addEventListener('click', () => markSelection(false));
+  $('edCancel').addEventListener('click', () => { if(!confirmLeave()) return; editing = null; render(); });
+  if($('edDelete')) $('edDelete').addEventListener('click', () => { if(!confirm('Delete this scenario? This can\'t be undone (unless you start over from published settings).')) return;
+    draft.customScenarios = draft.customScenarios.filter(c => c.id !== e.id); Object.keys(draft.hiddenScenarios).forEach(k => { draft.hiddenScenarios[k] = draft.hiddenScenarios[k].filter(n => n !== e.name); if(!draft.hiddenScenarios[k].length) delete draft.hiddenScenarios[k]; });
+    editing = null; customsChanged(); });
+  $('edSave').addEventListener('click', () => {
+    syncFlags(); const probs = customProblems(e, takenNames()); if(probs.length){ edRefresh(); $('edProblems').scrollIntoView({ block: 'nearest' }); return; }
+    const entry = cleanCustom([e])[0], i = draft.customScenarios.findIndex(c => c.id === e.id), old = draft.customScenarios[i];
+    if(i >= 0){ draft.customScenarios[i] = entry; if(old && (old.name !== entry.name || old.target !== entry.target)) Object.values(draft.hiddenScenarios).forEach(v => { const k = v.indexOf(old.name); if(k >= 0) v.splice(k, 1); }); }
+    else draft.customScenarios.push(entry);
+    sceneKey = entry.target; editing = null; openScene = `${entry.target}::${entry.name}`; customsChanged();
+  });
+  edRefresh();
+}
+function markSelection(add){
+  const el = lastField, msg = t => { $('edMarkMsg').textContent = t; setTimeout(() => { if($('edMarkMsg')) $('edMarkMsg').textContent = ''; }, 3500); };
+  if(!el) return msg('Click in a text box first.');
+  const a = el.selectionStart, b = el.selectionEnd, v = el.value;
+  if(add){
+    if(a === b) return msg('Select some words in a text box first.');
+    const sel = v.slice(a, b); if(/\[\[|\]\]/.test(sel)) return msg('That text is already marked.');
+    const lead = sel.match(/^\s*/)[0], trail = sel.match(/\s*$/)[0];
+    el.value = v.slice(0, a) + lead + '[[' + sel.trim() + ']]' + trail + v.slice(b);
+  } else {
+    const before = v.lastIndexOf('[[', a), close = v.indexOf(']]', before);
+    if(before < 0 || close < 0 || close + 2 < a) return msg('Put the cursor inside a marked phrase first.');
+    el.value = v.slice(0, before) + v.slice(before + 2, close) + v.slice(close + 2);
+  }
+  editing[el.dataset.field] = el.value; el.focus(); edRefresh();
+}
+function edRefresh(){
+  const e = editing; syncFlags();
+  const marks = customMarks(e), cats = Object.entries(CATS);
+  $('edFlags').innerHTML = marks.length ? `<div class="sub"><b>${e.v === 'scam' ? 'Red flags' : 'Good signs'} (${marks.length})</b>: ${e.v === 'scam' ? 'what each mark means, shown after the player answers' : 'why each marked part shows the message is real'}</div>` +
+    marks.map((m, i) => { const f = e.flags[i]; return `<div class="flagrow" data-flag="${i}"><div class="q">${e.v === 'scam' ? '⚑' : '✓'} ${i + 1}. "${esc(m.text.length > 70 ? m.text.slice(0, 70) + '…' : m.text)}"</div>
+      <div class="two">${e.v === 'scam' ? `<select data-k="cat" aria-label="Kind of red flag">${cats.map(([k, c]) => `<option value="${k}" ${f.cat === k ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select>` : '<span></span>'}
+        <input data-k="label" maxlength="120" placeholder="Short name, e.g. Look-alike domain" value="${esc(f.label)}" aria-label="Short name"></div>
+      <input data-k="why" maxlength="400" placeholder="${e.v === 'scam' ? 'Why it\'s a red flag, e.g. Not your company\'s real domain.' : 'Why it\'s reassuring'}" value="${esc(f.why)}" aria-label="Explanation"></div>`; }).join('')
+    : `<div class="hintbox">No ${e.v === 'scam' ? 'red flags' : 'good signs'} marked yet. Select words in the text and click <b>Mark selected text</b>.</div>`;
+  $('edFlags').querySelectorAll('.flagrow').forEach(row => row.querySelectorAll('[data-k]').forEach(inp => inp.addEventListener('input', () => {
+    const m = marks[+row.dataset.flag]; flagMeta[m.text] = { ...(flagMeta[m.text] || {}), [inp.dataset.k]: inp.value }; syncFlags(); edPreview();
+  })));
+  edPreview();
+}
+function edPreview(){
+  const e = editing, probs = customProblems(e, takenNames());
+  let html = '';
+  try{
+    const s = customScene({ ...e, name: e.name || 'Untitled' }), v = scenePreview(s, e.target);
+    html = `<div class="srow"><div class="sbody" style="grid-template-columns:1fr; border-top:0"><div><p class="ctx">${v.ctx}</p><div class="pv ${s.v}">${v.screen}</div></div>
+      <div><ul class="flags">${v.flags}</ul><p class="sub" style="margin-top:10px"><b>What to do:</b> ${s.do}</p></div></div></div>`;
+  }catch(err){ html = `<div class="notice warn">Preview not available: ${esc(err.message)}</div>`; }
+  $('edPreview').innerHTML = html;
+  $('edProblems').innerHTML = probs.map(p => `<li>${esc(p)}</li>`).join('');
+}
+function modelFrom(sceneName){
+  /* Built-in scenarios are drawn by code, so "Use as a model" copies their words and marks into a new email you can rework. */
+  const s = scenesOf(sceneKey).find(x => x.name === sceneName); if(!s) return;
+  const p = personFor(s), tmp = document.createElement('div');
+  try{ tmp.innerHTML = s.screen('9:00 AM', p); }catch(e){}
+  tmp.style.cssText = 'position:absolute; left:-9999px; top:0; width:600px';
+  const meta = {};
+  tmp.querySelectorAll('.hot').forEach(h => { const id = h.dataset.f || '', f = s.f.find(x => x[0] === id), txt = h.textContent.trim();
+    if(f){ h.textContent = `[[${txt}]]`; meta[txt] = { cat: f[1] === 'ok' ? 'sender' : f[1], label: f[2], why: f[3] }; } });
+  tmp.querySelectorAll('.win-bar, .phone-bar, .call-btns').forEach(x => x.remove());
+  document.body.appendChild(tmp); const text = tmp.innerText.replace(/\n{3,}/g, '\n\n').trim(); tmp.remove();
+  const plain = h => String(h || '').replace(/<[^>]+>/g, '');
+  const entry = blankEntry(sceneKey);
+  Object.assign(entry, { type: 'email', v: s.v, who: s.who, name: `${s.name} (my version)`.slice(0, 80), place: s.place,
+    ctx: plain(typeof s.ctx === 'function' ? s.ctx(p) : s.ctx), do: plain(s.do), fromName: '', fromAddress: '', subject: s.name, body: text, external: false });
+  startEdit(entry, true);
+  Object.assign(flagMeta, meta); edRefresh();
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target;
+  if(editing && t.closest('#tab-scenes')) return;   /* the editor handles its own buttons */
+  const go = t.closest('[data-go]'); if(go){ tab = go.dataset.go; render(); return; }
+  const sc = t.closest('[data-scenes]'); if(sc){ e.preventDefault(); if(editing && !confirmLeave()) return; editing = null; sceneKey = sc.dataset.scenes; openScene = null; tab = 'scenes'; render(); window.scrollTo(0, 0); return; }
+  const am = t.closest('[data-allmods]'); if(am){ draft.modules = am.dataset.allmods === '1' ? [...ALL] : am.dataset.allmods === 'core' ? [...MODULE_DEFAULTS] : []; save(); return; }
+  const cat = t.closest('[data-cat]'); if(cat){ const ids = ALL.filter(id => DEPTS[id].category === cat.dataset.cat); const set = new Set(draft.modules); ids.forEach(id => cat.dataset.set === '1' ? set.add(id) : set.delete(id)); draft.modules = orderMods([...set]); save(); return; }
+  const mo = t.closest('[data-modon]'); if(mo){ draft.modules = orderMods([...draft.modules, mo.dataset.modon]); save(); return; }
+  const sa = t.closest('[data-sall]'); if(sa){ scenesOf(sceneKey).forEach(s => setOn(sceneKey, s.name, sa.dataset.sall === '1')); save(); return; }
+  const op = t.closest('[data-open]'); if(op){ openScene = openScene === op.dataset.open ? null : op.dataset.open; render(); return; }
+  const nw = t.closest('[data-new]'); if(nw){ startEdit(blankEntry(sceneKey), true); return; }
+  const ed = t.closest('[data-edit]'); if(ed){ const c = draft.customScenarios.find(x => x.id === ed.dataset.edit); if(c) startEdit(c, false); return; }
+  const du = t.closest('[data-dup]'); if(du){ const c = draft.customScenarios.find(x => x.id === du.dataset.dup); if(c) startEdit({ ...JSON.parse(JSON.stringify(c)), id: blankEntry(c.target).id, name: `${c.name} (copy)` }, true); return; }
+  const lk = t.closest('[data-likethis]'); if(lk){ modelFrom(lk.dataset.likethis); return; }
+  const ci = t.closest('[data-clearimg]'); if(ci){ draft[ci.dataset.clearimg] = ''; save(); return; }
+});
+document.addEventListener('change', e => {
+  if(editing && e.target.closest('#tab-scenes')) return;
+  const m = e.target.closest('input[data-mod]'); if(m){ const set = new Set(draft.modules); m.checked ? set.add(m.dataset.mod) : set.delete(m.dataset.mod); draft.modules = orderMods([...set]); save(); return; }
+  const s = e.target.closest('input[data-scene]'); if(s){ setOn(sceneKey, s.dataset.scene, s.checked); save(); return; }
+});
+window.addEventListener('beforeunload', e => { if(editing && JSON.stringify(editing) !== edBase){ e.preventDefault(); e.returnValue = ''; } });
+let resetArmed = false;
+$('resetBtn').addEventListener('click', () => {
+  if(!resetArmed){ resetArmed = true; $('resetBtn').textContent = 'Click again to discard your changes'; setTimeout(() => { resetArmed = false; $('resetBtn').textContent = 'Start over from published settings'; }, 4000); return; }
+  resetArmed = false; $('resetBtn').textContent = 'Start over from published settings';
+  draft = clean(PUBLISHED); editing = null; try{ localStorage.removeItem(KEY); }catch(e){} applyCustomScenarios(draft.customScenarios); render();
+});
+$('dlBtn').addEventListener('click', () => {
+  if(draft.completionCodes && !draft.codeSalt) draft.codeSalt = newSalt();
+  const text = `/* A Day Online: site settings.
+   Made with configure.html on ${new Date().toISOString().slice(0, 10)}. Replace config.js in your repository with this file to publish.
+   modules: departments people can choose · hiddenScenarios: scenarios switched off, by name
+   customScenarios: scenarios you wrote · logo / banner: your images · completionCodes: end-of-day codes for admin.html */
+window.SITE_CONFIG = ${JSON.stringify(draft, null, 2)};
+`;
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type: 'text/javascript' })), download: 'config.js' });
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+render();
+</script>
+</body>
+</html>
