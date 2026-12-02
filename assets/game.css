@@ -381,3 +381,16 @@ button.tchip{font:inherit; font-family:var(--mono); font-size:.78rem; cursor:poi
 .vc-resp{list-style:none; margin:0; padding:0; display:grid; gap:8px}
 .vc-resp li{background:var(--surface-2); border-radius:8px; padding:8px 10px; font-size:.9rem}
 .vc-resp .good{color:var(--ok); font-weight:700} .vc-resp .bad{color:var(--flag); font-weight:700}
+.vc-voice{font-size:.78rem; color:var(--muted); flex-basis:100%}
+
+/* Tapped items: blue with a soft glow, so they don't look like the yellow [EXTERNAL] banner. */
+:root{--pick:#2563eb; --pick-soft:#e3ebff}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--pick:#8fb0ff; --pick-soft:#1c2947} }
+:root[data-theme="dark"]{--pick:#8fb0ff; --pick-soft:#1c2947}
+.spot .hot:hover{background:color-mix(in srgb, var(--pick) 10%, transparent); box-shadow:0 0 0 1px color-mix(in srgb, var(--pick) 55%, transparent)}
+.hot.marked{background:var(--pick-soft); box-shadow:0 0 0 2px var(--pick), 0 0 12px 2px color-mix(in srgb, var(--pick) 45%, transparent)}
+.spot .hot.banner.marked{box-shadow:inset 0 0 0 2px var(--pick), 0 0 12px 2px color-mix(in srgb, var(--pick) 45%, transparent)}
+.marked-count{color:var(--pick)}
+.reveal .hot.marked{background:transparent; box-shadow:none}
+@media (prefers-reduced-motion: no-preference){ .hot.marked{animation:pickGlow .35s ease-out} }
+@keyframes pickGlow{ from{box-shadow:0 0 0 2px var(--pick), 0 0 0 8px color-mix(in srgb, var(--pick) 30%, transparent)} }
