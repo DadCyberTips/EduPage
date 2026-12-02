@@ -180,8 +180,18 @@ function vLine(raw, p, names, n) {
 function vStatic(text, p, names, n) {
   return String(text || '').split(/(\[\[[\s\S]+?\]\])/).map(part => { const mk = part.match(/^\[\[([\s\S]+?)\]\]$/); return mk ? H(`f${++n.n}`, vEsc(vFill(mk[1], p, names))) : vEsc(vFill(part, p, names)); }).join('');
 }
+/* Calls speak to the real player when the game knows their name (Windows sign-in on IIS, or the name entered
+   or sent in a personal link on GitHub); otherwise to the department's sample employee. */
+function vWho(p) {
+  try {
+    const full = (typeof playerName !== 'undefined' && playerName) ? String(playerName) : '';
+    const first = (typeof playerFirst !== 'undefined' && playerFirst) ? String(playerFirst) : (full.includes(',') ? full.split(',')[1] : full).trim().split(/\s+/)[0] || '';
+    return first && p ? { ...p, first, name: full || first } : p;
+  } catch (e) { return p; }
+}
 /* Everything needed to play a call for one person. Mark numbers follow voiceMarks(). */
 function voiceCompile(c, p, names) {
+  p = vWho(p);
   const n = { n: 0 };
   const caller = vStatic(c.caller || 'Caller', p, names, n), number = vStatic(c.number, p, names, n);
   const opening = vLines(c.opening).map(l => vLine(l, p, names, n));
@@ -210,7 +220,7 @@ function voiceScene(c, names) {
   const marks = voiceMarks(c), ok = c.v === 'safe';
   const f = marks.map((m, i) => { const fl = (c.flags || [])[i] || {}; return [`f${i + 1}`, ok ? 'ok' : (CATS[fl.cat] ? fl.cat : 'sender'), vEsc(vFill(fl.label || m.text, null, names)).slice(0, 160), vEsc(vFill(fl.why || '', null, names))]; });
   const sc = { voice: true, vid: c.id, call: c, names, who: c.who === 'm' ? 'm' : 'f', v: ok ? 'safe' : 'scam', name: String(c.name).slice(0, 80),
-    place: vEsc(c.place || 'Phone · call'), f, ctx: p => vEsc(vFill(c.ctx, p, names)) };
+    place: vEsc(c.place || 'Phone · call'), f, ctx: p => vEsc(vFill(c.ctx, vWho(p), names)) };
   sc.do = vEsc(vFill(c.do, null, names));
   sc.screen = (t, p) => voiceScreen(sc, p, null, t);
   return sc;
@@ -229,14 +239,25 @@ function voiceScreen(s, p, played, tm) {
 const vBubble = (l, k) => `<div class="bubble ${l.me ? 'me' : ''}"><span class="spk">${l.me ? 'You' : vEsc(k.callerPlain)}</span><span class="vl">${l.html}</span></div>`;
 
 /* ---------- Speech ---------- */
-const VOICE = { muted: false, voices: [], gen: 0, paused: false };
+const VOICE = { muted: false, voices: [], gen: 0, paused: false, bad: new Set(), status: '' };
 const vSynth = () => (typeof window !== 'undefined' && window.speechSynthesis && window.SpeechSynthesisUtterance) ? window.speechSynthesis : null;
 function vLoadVoices() { const s = vSynth(); if (!s) return; const v = s.getVoices().filter(x => /^en(-|_|$)/i.test(x.lang)); VOICE.voices = v.length ? v : s.getVoices(); }
 if (vSynth()) { vLoadVoices(); try { vSynth().addEventListener('voiceschanged', vLoadVoices); } catch (e) {} }
+/* The browser has one speech queue shared by all its tabs, so a call paused or playing in another tab (the Configure
+   preview, say) would silence this one. Clear it before each line, and put this call on hold when the tab is hidden. */
+if (typeof document !== 'undefined' && vSynth()) {
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden || !VOICE.active) return;
+    VOICE.paused = true; const s = vSynth(); try { s.cancel(); s.resume(); } catch (e) {}
+    const b = document.querySelector('[data-vc="pause"]'); if (b) b.textContent = '▶ Resume';
+    const st = document.querySelector('.vc-st'); if (st) st.textContent = 'On hold';
+  });
+  window.addEventListener('pagehide', () => { const s = vSynth(); try { s.cancel(); s.resume(); } catch (e) {} });
+}
 const V_FEMALE = /female|zira|aria|jenny|samantha|susan|hazel|libby|sonia|michelle|emma|ava|allison|karen|moira|tessa|fiona|victoria|serena|natasha|clara|catherine|joanna|salli|kendra/i;
 const V_MALE = /\bmale|david|guy|mark|george|ryan|daniel|alex|fred|christopher|eric|roger|tom|aaron|arthur|oliver|james|brian|matthew|justin|thomas|william/i;
 function vPick(g, avoid) {
-  const v = VOICE.voices; if (!v.length) return null;
+  const v = VOICE.voices.filter(x => !VOICE.bad.has(x.name)); if (!v.length) return null;
   const want = v.filter(x => g === 'f' ? V_FEMALE.test(x.name) : (V_MALE.test(x.name) && !V_FEMALE.test(x.name)));
   const pool = (want.length ? want : v).filter(x => x !== avoid);
   const natural = pool.filter(x => /natural|neural|online/i.test(x.name));
@@ -245,25 +266,32 @@ function vPick(g, avoid) {
 const vWait = (ms, gen) => new Promise(res => { const t0 = Date.now(); let left = ms; const tick = () => { if (gen !== VOICE.gen) return res(false); if (VOICE.paused) { setTimeout(tick, 120); return; } if ((left -= 50) <= 0) return res(true); setTimeout(tick, 50); }; setTimeout(tick, 50); });
 function vReveal(el, upto) { el.querySelectorAll('.w:not(.on)').forEach(w => { if (+w.dataset.s <= upto) w.classList.add('on'); }); }
 /* Speak one line, revealing its words as they're spoken (or on a timer with captions only). */
+/* A voice that failed (often an online voice blocked by a proxy) is skipped from then on; the line is retried with a voice installed on the computer. */
+function vAlt(voice) { const v = VOICE.voices.filter(x => !VOICE.bad.has(x.name) && x !== voice); return v.find(x => x.localService) || v[0] || null; }
 async function vSay(line, el, voice, gen) {
   const words = [...el.querySelectorAll('.w')];
   const timed = async () => { for (const w of words) { if (!w.classList.contains('on')) { w.classList.add('on'); if (!await vWait(Math.max(170, 60 + w.textContent.length * 45), gen)) return; } } await vWait(400, gen); };
   const s = vSynth();
   if (VOICE.muted || !s || !voice || !line.speak) return timed();
   return new Promise(resolve => {
-    let done = false, boundary = false, fallback = null;
+    let done = false, boundary = false, fallback = null, started = false;
     const finish = () => { if (done) return; done = true; clearTimeout(fallback); vReveal(el, 1e9); setTimeout(resolve, 250); };
     const u = new SpeechSynthesisUtterance(line.speak);
     u.voice = voice; u.lang = voice.lang; u.rate = 1; u.pitch = 1;
     u.onboundary = e => { if (e.name && e.name !== 'word') return; boundary = true; vReveal(el, e.charIndex); };
-    u.onstart = () => { fallback = setTimeout(() => { if (!boundary) { const ms = 60000 / 165; words.forEach((w, i) => setTimeout(() => { if (gen === VOICE.gen) w.classList.add('on'); }, i * ms)); } }, 700); };
-    u.onend = finish; u.onerror = finish;
-    try { s.speak(u); } catch (e) { finish(); }
-    setTimeout(() => { if (!done && !s.speaking && !s.pending) { s.cancel(); done = true; timed().then(resolve); } }, 2500);
+    u.onstart = () => { started = true; VOICE.status = voice.name; fallback = setTimeout(() => { if (!boundary) { const ms = 60000 / 165; words.forEach((w, i) => setTimeout(() => { if (gen === VOICE.gen) w.classList.add('on'); }, i * ms)); } }, 700); };
+    u.onend = finish;
+    const retry = why => { if (done) return; done = true; clearTimeout(fallback); VOICE.bad.add(voice.name); VOICE.status = '';
+      try { s.cancel(); } catch (e) {} console.warn('Voice call: "' + voice.name + '" failed (' + why + '), trying another voice.');
+      const alt = gen === VOICE.gen ? vAlt(voice) : null; (alt ? vSay(line, el, alt, gen) : timed()).then(resolve); };
+    u.onerror = e => { const er = e && e.error || ''; if (/interrupted|canceled/.test(er) || started) finish(); else retry(er || 'error'); };
+    try { if (s.paused) s.resume(); if (s.speaking || s.pending) s.cancel(); s.speak(u); } catch (e) { retry(e.message); }
+    /* Online voices can take a few seconds to start on a slow network; give up on this one only if nothing has started after 8 seconds. */
+    setTimeout(() => { if (!done && !started && !VOICE.paused) retry('no sound after 8 seconds'); }, 8000);
     const guard = setInterval(() => { if (gen !== VOICE.gen) { clearInterval(guard); finish(); } else if (done) clearInterval(guard); }, 200);
   });
 }
-function voiceStop() { VOICE.gen++; VOICE.paused = false; const s = vSynth(); if (s) try { s.cancel(); } catch (e) {} }
+function voiceStop() { VOICE.gen++; VOICE.paused = false; VOICE.active = false; const s = vSynth(); if (s) try { s.cancel(); } catch (e) {} }
 
 /* ---------- Playing a call ----------
    ui: { lines: transcript element, panel: element for answer/choice buttons, state: status text element, clock: element,
@@ -278,7 +306,9 @@ function voicePlay(s, p, ui) {
   const add = async line => {
     const html = vBubble(line, k), wrap = document.createElement('div'); wrap.innerHTML = html; const node = wrap.firstChild;
     ui.lines.appendChild(node); node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    await vSay(line, node, line.me ? myVoice : callerVoice, gen);
+    while (VOICE.paused && gen === VOICE.gen) await new Promise(r => setTimeout(r, 150));   /* on hold: wait before the next line */
+    const sayWith = line.me ? myVoice : callerVoice;
+    await vSay(line, node, sayWith && VOICE.bad.has(sayWith.name) ? vAlt(sayWith) : sayWith, gen);
     if (gen !== VOICE.gen) return false;
     node.querySelectorAll('.w').forEach(w => w.classList.add('on'));
     const copy = node.cloneNode(true); copy.querySelectorAll('.marked').forEach(x => { x.classList.remove('marked'); x.setAttribute('aria-pressed', 'false'); });
@@ -286,28 +316,29 @@ function voicePlay(s, p, ui) {
     return true;
   };
   const controls = () => `<div class="vc-controls"><button class="btn ghost" type="button" data-vc="pause">${VOICE.paused ? '▶ Resume' : '❚❚ Pause'}</button>
-    <label class="vc-mute"><input type="checkbox" data-vc="mute" ${VOICE.muted ? 'checked' : ''}> Captions only (no sound)</label></div>`;
+    <label class="vc-mute"><input type="checkbox" data-vc="mute" ${VOICE.muted ? 'checked' : ''}> Captions only (no sound)</label>
+    <span class="vc-voice">${VOICE.muted ? '' : !vSynth() ? 'This browser can\'t speak, so the call plays as captions.' : !VOICE.voices.length ? 'No voices found on this computer, so the call plays as captions.' : `🔊 ${vEsc((callerVoice || {}).name || '')}`}</span></div>`;
   const choose = d => new Promise(resolve => {
     ui.panel.innerHTML = `<div class="vc-choices"><p class="vc-q">${d.prompt}</p>${d.options.map((o, i) => `<button class="btn vc-opt" type="button" data-vc="opt" data-i="${i}">${o.say ? `“${o.label}”` : '📵 Hang up'}</button>`).join('')}</div>`;
-    VOICE.onOpt = i => { VOICE.onOpt = null; resolve(d.options[i]); };
+    VOICE.onOpt = i => { VOICE.onOpt = null; resolve({ ...d.options[i], i }); };
   });
   VOICE.onControl = b => {
-    if (b.dataset.vc === 'pause') { VOICE.paused = !VOICE.paused; const sy = vSynth(); if (sy) try { VOICE.paused ? sy.pause() : sy.resume(); } catch (e) {} b.textContent = VOICE.paused ? '▶ Resume' : '❚❚ Pause'; st(VOICE.paused ? 'On hold' : 'Connected'); }
+    if (b.dataset.vc === 'pause') { VOICE.paused = !VOICE.paused; const sy = vSynth(); if (sy) try { if (VOICE.paused) sy.pause(); else { sy.resume(); if (!sy.speaking) sy.cancel(); } } catch (e) {} b.textContent = VOICE.paused ? '▶ Resume' : '❚❚ Pause'; st(VOICE.paused ? 'On hold' : 'Connected'); }
   };
   (async () => {
-    st('Connected'); ui.panel.innerHTML = controls();
+    VOICE.active = true; st('Connected'); ui.panel.innerHTML = controls();
     clock = setInterval(() => { if (gen !== VOICE.gen) return clearInterval(clock); if (!VOICE.paused) { seconds++; if (ui.clock) ui.clock.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; } }, 1000);
     for (const l of k.opening) if (!await add(l)) return;
     for (const d of k.decisions) {
       const o = await choose(d); if (gen !== VOICE.gen) return;
-      rec.choices.push({ prompt: d.prompt, say: o.label, good: o.good, why: o.why });
+      rec.choices.push({ prompt: d.prompt, say: o.label, good: o.good, why: o.why, i: o.i });
       ui.panel.innerHTML = controls();
       if (o.say && !await add(o.say)) return;
       if (!o.say) { const n = document.createElement('div'); n.className = 'vc-hangup'; n.textContent = 'You hung up.'; ui.lines.appendChild(n); rec.played.push(n.outerHTML); }
       for (const l of o.reply) if (!await add(l)) return;
       if (o.end) break;
     }
-    clearInterval(clock); st('Call ended');
+    clearInterval(clock); VOICE.active = false; st('Call ended');
     if (gen === VOICE.gen) ui.onEnd(rec);
   })();
 }
