@@ -267,7 +267,7 @@ function renderScene(g){
       : `<div class="legend"><span><i class="lg-got"></i>Why it's real</span><span><i class="lg-false"></i>Not a red flag</span></div>`;
   }
   app.innerHTML = `<section class="play">
-    <div class="stage ${reveal?'reveal':'spot'}" id="stage"><div class="stage-meta"><span class="clock">${s.t}</span><span class="who">${roleOf(p)}</span><span class="place">${s.place}</span></div>${s.voice ? voiceScreen(s, p, reveal ? (r.played||[]) : [], s.t) : s.screen(s.t, p)}${legend}</div>
+    <div class="stage ${reveal?'reveal':'spot'}" id="stage"><div class="stage-meta"><span class="clock">${s.t}</span><span class="who">${roleOf(s.voice && typeof vWho === 'function' ? vWho(p) : p)}</span><span class="place">${s.place}</span></div>${s.voice ? voiceScreen(s, p, reveal ? (r.played||[]) : [], s.t) : s.screen(s.t, p)}${legend}</div>
     <aside class="panel card ${reveal && r.correct ? 'good' : ''}">${panel}</aside></section>`;
   if(!reveal && s.voice){
     state.voiceRec = null;
